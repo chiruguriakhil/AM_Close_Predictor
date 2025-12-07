@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>BOSS Expected Close Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1e293b, #020617);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: #e5e7eb;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(145deg, #020617cc, #020617f0);
+      border-radius: 24px;
+      padding: 18px 16px 20px;
+      box-shadow:
+        0 18px 45px rgba(15, 23, 42, 0.9),
+        0 0 0 1px rgba(148, 163, 184, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glow {
+      position: absolute;
+      inset: -80%;
+      background: radial-gradient(circle at 0 0, #22c55e22, transparent 55%),
+        radial-gradient(circle at 100% 0, #38bdf822, transparent 55%);
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    .header {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .logo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 118, 110, 0.22);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid rgba(45, 212, 191, 0.3);
+    }
+
+    .logo-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .title span.highlight {
+      background: linear-gradient(to right, #22c55e, #38bdf8);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      text-align: center;
+      min-width: 100px;
+    }
+
+    .section {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 10px;
+      border-radius: 18px;
+      padding: 10px 10px 8px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      box-shadow: 0 10px 35px rgba(15, 23, 42, 0.85);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #9ca3af;
+    }
+
+    .section-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.22);
+      border: 1px solid rgba(45, 212, 191, 0.5);
+      color: #a5f3fc;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+    }
+
+    .input-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #9ca3af;
+    }
+
+    .input-label span.main {
+      font-weight: 500;
+    }
+
+    .input-label span.sub {
+      font-size: 10px;
+      opacity: 0.7;
+    }
+
+    .input-field {
+      margin-top: 1px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      padding: 7px 10px;
+      font-size: 12px;
+      color: #e5e7eb;
+      outline: none;
+      transition: border 0.15s, box-shadow 0.15s, transform 0.06s;
+    }
+
+    .input-field:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.6),
+        0 0 18px rgba(34, 197, 94, 0.45);
+      transform: translateY(-0.5px);
+    }
+
+    .hint {
+      font-size: 10px;
+      margin-top: 2px;
+      color: #6b7280;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.1s ease,
+        background 0.1s ease, opacity 0.12s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c22;
+      box-shadow:
+        0 14px 28px rgba(22, 163, 74, 0.45),
+        0 0 0 1px rgba(21, 128, 61, 0.7);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow:
+        0 6px 16px rgba(22, 163, 74, 0.5),
+        0 0 0 1px rgba(21, 128, 61, 0.8);
+      opacity: 0.95;
+    }
+
+    .btn-secondary {
+      background: rgba(15, 23, 42, 0.98);
+      color: #e5e7eb;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.9);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 1);
+      opacity: 0.9;
+    }
+
+    .btn span.icon {
+      font-size: 14px;
+    }
+
+    .results {
+      position: relative;
+      z-index: 1;
+      margin-top: 10px;
+      border-radius: 18px;
+      padding: 10px 10px 8px;
+      background: radial-gradient(circle at 0 0, #22c55e18, #020617f0);
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      box-shadow:
+        0 16px 40px rgba(21, 128, 61, 0.65),
+        0 0 0 1px rgba(15, 23, 42, 1);
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .results-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #bbf7d0;
+    }
+
+    .trend-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 197, 94, 0.8);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .trend-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .pill {
+      border-radius: 14px;
+      padding: 7px 9px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11px;
+    }
+
+    .pill-label {
+      color: #9ca3af;
+      font-size: 10px;
+    }
+
+    .pill-value {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .pill-value.main {
+      font-size: 15px;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .score-text {
+      font-size: 11px;
+      color: #9ca3af;
+      line-height: 1.3;
+    }
+
+    .score-badge {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.85);
+      background: rgba(5, 46, 22, 0.95);
+      color: #bbf7d0;
+    }
+
+    .footnote {
+      position: relative;
+      z-index: 1;
+      margin-top: 6px;
+      font-size: 10px;
+      color: #6b7280;
+      text-align: center;
+    }
+
+    .footnote span {
+      color: #a5b4fc;
+    }
+
+    @media (max-width: 360px) {
+      .section {
+        padding: 8px 8px 6px;
+      }
+      .results {
+        padding: 8px 8px 6px;
+      }
+      .results-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="glow"></div>
+
+    <div class="header">
+      <div class="title-block">
+        <div class="logo-pill">
+          <div class="logo-pill-dot"></div>
+          <span>BOSS • Expected Close AI</span>
+        </div>
+        <div class="title">
+          <span>4-Candle</span>
+          <span class="highlight">Trend Range</span>
+        </div>
+        <div class="subtitle">
+          Volume + Direction + ATR → Predicted closing <b>zone</b>, not exact number.
+        </div>
+      </div>
+      <div class="chip">
+        Made for <b>Boss Akhil</b> 📈
+      </div>
+    </div>
+
+    <!-- Price Inputs -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Price Structure</div>
+        <div class="section-badge">Open → 4th Candle</div>
+      </div>
+      <div class="grid-2">
+        <div class="input-group">
+          <label class="input-label">
+            <span class="main">O1</span>
+            <span class="sub">1st candle open</span>
+          </label>
+          <input id="o1" type="number" step="0.05" class="input-field" placeholder="e.g. 26025" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">
+            <span class="main">C4</span>
+            <span class="sub">4th candle close</span>
+          </label>
+          <input id="c4" type="number" step="0.05" class="input-field" placeholder="e.g. 26085" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">
+            <span class="main">H1</span>
+            <span class="sub">1st candle high</span>
+          </label>
+          <input id="h1" type="number" step="0.05" class="input-field" placeholder="e.g. 26093" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">
+            <span class="main">L1</span>
+            <span class="sub">1st candle low</span>
+          </label>
+          <input id="l1" type="number" step="0.05" class="input-field" placeholder="e.g. 26008" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">
+            <span class="main">ATR</span>
+            <span class="sub">5m / 15m ATR</span>
+          </label>
+          <input id="atr" type="number" step="0.1" class="input-field" placeholder="e.g. 80" />
+          <div class="hint">Use today’s intraday ATR value.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Volume Inputs -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Volume Profile</div>
+        <div class="section-badge">Institutional Strength</div>
+      </div>
+      <div class="grid-2">
+        <div class="input-group">
+          <label class="input-label">
+            <span class="main">V1</span>
+            <span class="sub">Candle 1 volume</span>
+          </label>
+          <input id="v1" type="number" step="1" class="input-field" placeholder="e.g. 100000" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">
+            <span class="main">V2</span>
+            <span class="sub">Candle 2 volume</span>
+          </label>
+          <input id="v2" type="number" step="1" class="input-field" placeholder="e.g. 120000" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">
+            <span class="main">V3</span>
+            <span class="sub">Candle 3 volume</span>
+          </label>
+          <input id="v3" type="number" step="1" class="input-field" placeholder="e.g. 140000" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">
+            <span class="main">V4</span>
+            <span class="sub">Candle 4 volume</span>
+          </label>
+          <input id="v4" type="number" step="1" class="input-field" placeholder="e.g. 160000" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="calculateExpectedClose()">
+          <span class="icon">⚡</span>
+          <span>Calculate</span>
+        </button>
+        <button class="btn btn-secondary" onclick="resetAll()">
+          <span class="icon">🧹</span>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="results" class="results" style="display: none;">
+      <div class="results-header">
+        <div class="results-title">Expected Close Zone</div>
+        <div id="trendTag" class="trend-tag">
+          <div class="trend-dot"></div>
+          <span>Waiting…</span>
+        </div>
+      </div>
+
+      <div class="results-grid">
+        <div class="pill">
+          <div class="pill-label">Expected Close</div>
+          <div id="expClose" class="pill-value main">–</div>
+        </div>
+        <div class="pill">
+          <div class="pill-label">Min Close</div>
+          <div id="minClose" class="pill-value">–</div>
+        </div>
+        <div class="pill">
+          <div class="pill-label">Max Close</div>
+          <div id="maxClose" class="pill-value">–</div>
+        </div>
+      </div>
+
+      <div class="score-row">
+        <div class="score-text" id="scoreText">
+          Trend Quality Score (TQS): –
+        </div>
+        <div class="score-badge" id="scoreBadge">Sideways / Low Conviction</div>
+      </div>
+    </div>
+
+    <div class="footnote">
+      <span>Note:</span> This tool predicts a <b>zone</b>, not a magic exact close.
+      Combine with your price action &amp; SMC.
+    </div>
+  </div>
+
+  <script>
+    function parseNum(id) {
+      const v = parseFloat(document.getElementById(id).value);
+      return isNaN(v) ? null : v;
+    }
+
+    function calculateExpectedClose() {
+      const o1 = parseNum("o1");
+      const h1 = parseNum("h1");
+      const l1 = parseNum("l1");
+      const c4 = parseNum("c4");
+      const atr = parseNum("atr");
+      const v1 = parseNum("v1");
+      const v2 = parseNum("v2");
+      const v3 = parseNum("v3");
+      const v4 = parseNum("v4");
+
+      if (
+        o1 === null ||
+        h1 === null ||
+        l1 === null ||
+        c4 === null ||
+        atr === null ||
+        v1 === null ||
+        v2 === null ||
+        v3 === null ||
+        v4 === null
+      ) {
+        alert("Boss, fill all values first 😎");
+        return;
+      }
+
+      if (atr === 0) {
+        alert("ATR cannot be 0, Boss.");
+        return;
+      }
+
+      // Step 1: Trend Strength (TS)
+      const ts = (c4 - o1) / atr;
+
+      // Step 2: Volume Strength (VS)
+      const avgVol = (v1 + v2 + v3 + v4) / 4;
+      if (avgVol === 0) {
+        alert("Average volume is 0. Please re-check volume values.");
+        return;
+      }
+      const vs = v4 / avgVol;
+
+      // Step 3: Direction Multiplier (DM)
+      let dm = 0.3;
+      let trendText = "Sideways / Range-bound";
+      let trendEmoji = "⚪";
+
+      if (c4 > h1) {
+        dm = 1;
+        trendText = "Bullish Trend Bias";
+        trendEmoji = "🟢";
+      } else if (c4 < l1) {
+        dm = -1;
+        trendText = "Bearish Trend Bias";
+        trendEmoji = "🔴";
+      }
+
+      // Step 4: Expected Close
+      const factor = 0.7;
+      const move = ts * vs * dm * atr * factor;
+      const expectedClose = c4 + move;
+
+      // Range
+      const rangeOffset = atr * 0.3;
+      const minClose = expectedClose - rangeOffset;
+      const maxClose = expectedClose + rangeOffset;
+
+      // Trend Quality Score
+      const tqs = ts * vs * dm;
+
+      // Update UI
+      document.getElementById("results").style.display = "block";
+
+      document.getElementById("expClose").textContent = expectedClose
+        .toFixed(2)
+        .toString();
+      document.getElementById("minClose").textContent = minClose
+        .toFixed(2)
+        .toString();
+      document.getElementById("maxClose").textContent = maxClose
+        .toFixed(2)
+        .toString();
+
+      const trendTag = document.getElementById("trendTag");
+      trendTag.innerHTML =
+        '<div class="trend-dot"></div><span>' + trendEmoji + " " + trendText + "</span>";
+
+      const scoreText = document.getElementById("scoreText");
+      scoreText.textContent =
+        "Trend Quality Score (TQS): " + tqs.toFixed(2);
+
+      const badge = document.getElementById("scoreBadge");
+      let badgeText = "";
+      if (Math.abs(tqs) > 1.2) {
+        badgeText = "Strong Trend Day 🔥";
+      } else if (Math.abs(tqs) >= 0.6) {
+        badgeText = "Moderate Trend / Half-Day Move";
+      } else {
+        badgeText = "Sideways / Low Conviction";
+      }
+      badge.textContent = badgeText;
+
+      // Tiny vibration on supported phones
+      if (window.navigator && window.navigator.vibrate) {
+        window.navigator.vibrate(25);
+      }
+    }
+
+    function resetAll() {
+      ["o1", "h1", "l1", "c4", "atr", "v1", "v2", "v3", "v4"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("results").style.display = "none";
+
+      if (window.navigator && window.navigator.vibrate) {
+        window.navigator.vibrate(10);
+      }
+    }
+  </script>
+</body>
+</html>
